@@ -1,0 +1,96 @@
+<h1>Directors Dashboard</h1>
+
+<div style="margin-bottom: 1em;">
+  <label for="nationality-filter">Nationality:</label>
+  <select id="nationality-filter" style="margin-right: 1em; padding: 0.5em;">
+    <option value="">All</option>
+    <% @nationalities.each do |nat| %>
+      <option value="<%= nat.downcase %>"><%= nat %></option>
+    <% end %>
+  </select>
+
+  <label for="status-filter">Status:</label>
+  <select id="status-filter" style="padding: 0.5em;">
+    <option value="">All</option>
+    <option value="first-time">First-time</option>
+    <option value="returning">Returning</option>
+  </select>
+</div>
+
+<table id="directors-table">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Nationality</th>
+      <th>Filmography Count</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @directors.each do |director| %>
+      <tr>
+        <td><%= director.name %></td>
+        <td><%= director.nationality %></td>
+        <td><%= director.filmography_count %></td>
+        <td><%= director.status %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p>
+  <a href="/" style="display: inline-block; padding: 8px 16px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px;">
+    ⬅ Back to Home
+  </a>
+</p>
+
+<script>
+  function setupDirectorFilter() {
+    const natFilter = document.getElementById("nationality-filter");
+    const statusFilter = document.getElementById("status-filter");
+    const rows = document.querySelectorAll("#directors-table tbody tr");
+    const tbody = document.querySelector("#directors-table tbody");
+
+    const noResultsMessage = document.createElement("tr");
+    noResultsMessage.innerHTML =
+      "<td colspan='4' style='text-align: center; padding: 20px;'>No directors match the selected filters.</td>";
+
+    function filterDirectors() {
+      const natVal = natFilter.value.toLowerCase();
+      const statVal = statusFilter.value.toLowerCase();
+      let hasResults = false;
+
+      rows.forEach((row) => {
+        const rowNat = row.children[1].textContent.trim().toLowerCase();
+        const rowStat = row.children[3].textContent.trim().toLowerCase();
+
+        const okNat = natVal === "" || rowNat === natVal;
+        const okStat = statVal === "" || rowStat === statVal;
+
+        if (okNat && okStat) {
+          row.style.display = "";
+          hasResults = true;
+        } else {
+          row.style.display = "none";
+        }
+      });
+
+      if (!hasResults) {
+        if (!tbody.contains(noResultsMessage)) {
+          tbody.appendChild(noResultsMessage);
+        }
+      } else {
+        if (tbody.contains(noResultsMessage)) {
+          tbody.removeChild(noResultsMessage);
+        }
+      }
+    }
+
+    natFilter.addEventListener("change", filterDirectors);
+    statusFilter.addEventListener("change", filterDirectors);
+    filterDirectors();
+  }
+
+  document.addEventListener("turbo:load", setupDirectorFilter);
+  document.addEventListener("DOMContentLoaded", setupDirectorFilter);
+</script>

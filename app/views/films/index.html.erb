@@ -1,0 +1,40 @@
+<h1>Films Dashboard</h1>
+
+<input type="text" id="film-search" placeholder="Search films...">
+
+<table id="films-table">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Screening Date</th>
+      <th>Venue</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @films.each do |film| %>
+      <tr>
+        <td><%= film.title %></td>
+        <td><%= film.screening_date %></td>
+        <td><%= film.venue %></td>
+        <td><%= film.status %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<p>
+  <a href="/" style="display: inline-block; padding: 8px 16px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px;">
+    Back to Home
+  </a>
+</p>
+
+<script>
+  document.getElementById("film-search").addEventListener("input", function() {
+    const value = this.value.toLowerCase();
+    document.querySelectorAll("#films-table tbody tr").forEach(function(row) {
+      row.style.display = Array.from(row.children).some(td =>
+        td.textContent.toLowerCase().includes(value)
+      ) ? '' : 'none';
+    });
+  });
+</script>
